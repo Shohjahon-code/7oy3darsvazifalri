@@ -1,0 +1,40 @@
+from django.contrib.auth.models import User
+from django.db import models
+
+
+class Category(models.Model):
+    name = models.CharField(max_length=255, unique=True)
+
+    def __str__(self):
+        return self.name
+
+
+
+class Product(models.Model):
+    name = models.CharField(max_length=255, unique=True, verbose_name="Nomi")
+    description = models.TextField(null=True, blank=True, verbose_name="Matni")
+    price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Narxi")
+    category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, verbose_name="Kategoriyasi", related_name="products")
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = "Mahsulot "
+        verbose_name_plural = 'Mahsulotlar'
+        ordering = ['-name']
+
+    def get_image(self):
+        product_images = self.images.all()
+        if product_images:
+            return product_images[0].image.url
+        else:
+            return "https://img.freepik.com/free-vector/404-error-design-with-donut_23-2147739030.jpg?semt=ais_rp_50_assets&w=740&q=80"
+
+
+class ProductImage(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="images")
+    image = models.ImageField(upload_to="images/")
+
+    def __str__(self):
+        return f"{self.product.name}"
